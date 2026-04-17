@@ -1,43 +1,47 @@
 import React, { useState } from "react";
 
-const ChartTab: React.FC = () => {
-  const [selected, setSelected] = useState<
-    "optionOne" | "optionTwo" | "optionThree"
-  >("optionOne");
+interface ChartTabProps {
+  onTabChange?: (tab: "monthly" | "quarterly" | "annually") => void;
+  defaultTab?: "monthly" | "quarterly" | "annually";
+}
 
-  const getButtonClass = (option: "optionOne" | "optionTwo" | "optionThree") =>
-    selected === option
+const ChartTab: React.FC<ChartTabProps> = ({
+  onTabChange,
+  defaultTab = "monthly",
+}) => {
+  const [selected, setSelected] = useState<
+    "monthly" | "quarterly" | "annually"
+  >(defaultTab);
+
+  const tabs = [
+    { key: "monthly" as const, label: "月度" },
+    { key: "quarterly" as const, label: "季度" },
+    { key: "annually" as const, label: "年度" },
+  ];
+
+  const handleTabChange = (tab: "monthly" | "quarterly" | "annually") => {
+    setSelected(tab);
+    onTabChange?.(tab);
+  };
+
+  const getButtonClass = (tab: "monthly" | "quarterly" | "annually") =>
+    selected === tab
       ? "shadow-theme-xs text-gray-900 dark:text-white bg-white dark:bg-gray-800"
       : "text-gray-500 dark:text-gray-400";
 
   return (
     <div className="flex items-center gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-gray-900">
-      <button
-        onClick={() => setSelected("optionOne")}
-        className={`px-3 py-2 font-medium w-full rounded-md text-theme-sm hover:text-gray-900   dark:hover:text-white ${getButtonClass(
-          "optionOne"
-        )}`}
-      >
-        Monthly
-      </button>
-
-      <button
-        onClick={() => setSelected("optionTwo")}
-        className={`px-3 py-2 font-medium w-full rounded-md text-theme-sm hover:text-gray-900   dark:hover:text-white ${getButtonClass(
-          "optionTwo"
-        )}`}
-      >
-        Quarterly
-      </button>
-
-      <button
-        onClick={() => setSelected("optionThree")}
-        className={`px-3 py-2 font-medium w-full rounded-md text-theme-sm hover:text-gray-900   dark:hover:text-white ${getButtonClass(
-          "optionThree"
-        )}`}
-      >
-        Annually
-      </button>
+      {tabs.map((tab) => (
+        <button
+          key={tab.key}
+          onClick={() => handleTabChange(tab.key)}
+          className={`px-3 py-2 font-medium w-full rounded-md text-theme-sm hover:text-gray-900 dark:hover:text-white transition-colors ${getButtonClass(
+            tab.key
+          )}`}
+        >
+          {tab.label}
+        </button>
+      ))}
     </div>
   );
 };
